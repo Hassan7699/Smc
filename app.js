@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY','QQQ','SPY'];
 // التطبيق كيقرا غير النتائج لي كيكتبها البوت
+// رابط الـ Worker ديال المساعد
+const AI_URL='';
 const DATA='https://raw.githubusercontent.com/Hassan7699/Smc/main/state.json';
 let S={acc:'',start:100,trades:[],pairs:{},updated:0},pair=PAIRS[0],owner=false,known=null;
 try{owner=localStorage.getItem('smcowner')==='1'}catch(e){}
@@ -44,7 +46,7 @@ async function backtest(){
   $('bt').replaceChildren(card('النتيجة من '+d(b.from)+' حتى '+d(b.to),['عدد الصفقات: '+b.trades,'معدل الفوز: '+(b.rate??'—')+(b.rate===null?'':'%'),'رابحة: '+b.wins+' · خاسرة: '+b.losses,'المجموع: '+b.r+'R','الرصيد: 100$ ← '+money(b.balance),'أكبر هبوط: '+b.drawdown.toFixed(1)+'%']),
     ...b.pairs.map(p=>card(p.sym,[`${p.trades} صفقة · فوز ${p.rate??'—'}${p.rate===null?'':'%'} · ${p.r}R`])),
     el('small','','بلا سبريد ولا عمولة ولا أخبار. النتيجة الماضية ما كتضمنش المستقبل.'+(b.errors.length?' | '+b.errors.join(' | '):'')))}
-const TABS=[['home','الرئيسية'],['analysis','التحليل'],['news','الأخبار'],['trades','الصفقات'],['test','باك تيست'],['settings','المالك']];
+const TABS=[['home','الرئيسية'],['analysis','التحليل'],['news','الأخبار'],['trades','الصفقات'],['test','باك تيست'],['chat','المساعد'],['settings','المالك']];
 function show(id){
   TABS.forEach(([t])=>$(t).hidden=t!==id);
   $('nav').replaceChildren(...TABS.filter(([t])=>t!=='settings'||owner).map(([t,n])=>{const b=el('button','',n);if(t===id)b.setAttribute('aria-current','page');b.onclick=()=>show(t);return b}));
@@ -65,3 +67,12 @@ addEventListener('hashchange',()=>{setOwner();if(location.hash==='#admin')show('
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 draw();show(location.hash==='#admin'?'settings':'home');load();setInterval(load,60000);
+const history=[];
+function bubble(text,me){const d=el('div','card'+(me?' me':''),text);$('msgs').append(d);d.scrollIntoView({block:'nearest'});return d}
+$('cf').onsubmit=async e=>{e.preventDefault();const q=$('ci').value.trim();if(!q)return;$('ci').value='';bubble(q,true);
+  if(!AI_URL){bubble('المساعد مازال ما تفعلش.');return}
+  const wait=bubble('...'),btn=e.target.querySelector('button');btn.disabled=true;history.push({role:'user',text:q});
+  try{const j=await (await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})})).json();
+    if(!j.text)throw new Error(j.error);wait.textContent=j.text;history.push({role:'model',text:j.text})}
+  catch(err){history.pop();wait.textContent=err.message||'وقع مشكل فالاتصال'}
+  btn.disabled=false};
