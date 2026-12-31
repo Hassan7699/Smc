@@ -37,11 +37,19 @@ function draw(){
   $('list').replaceChildren(...(S.trades.length?S.trades.slice().reverse().map(t=>{const c=el('div','card '+t.state);c.append(el('b','',`${t.sym} ${t.d>0?'شراء':'بيع'} · ${names[t.state]}`),el('small','',`دخول ${+t.entry.toFixed(5)} · وقف ${+t.sl.toFixed(5)} · هدف ${+t.tp.toFixed(5)}${t.pnl?' · '+money(t.pnl):''}`));if(t.depth)c.append(bullets('علاش دخل',whyIn(t)));if(t.state==='loss')c.append(bullets('علاش خسر (أسباب محتملة)',whyLost(t)));return c}):[el('div','card','مازال ما كاينة حتى صفقة.')]));
   $('status').textContent=S.updated?'آخر فحص '+new Date(S.updated).toLocaleString('ar-MA')+(S.errors?.length?' · '+S.errors[0]:''):'البوت مازال ما دار حتى فحص';
   if(!$('analysis').hidden)analysis()}
-const TABS=[['home','الرئيسية'],['analysis','التحليل'],['news','الأخبار'],['trades','الصفقات'],['settings','المالك']];
+async function backtest(){
+  let b;try{const r=await fetch(DATA.replace('state','backtest')+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;b=await r.json()}catch(e){$('bt').replaceChildren(el('div','card','مازال ما تدار حتى باك تيست.'));return}
+  const card=(title,lines)=>{const c=el('div','card');c.append(el('b','',title),...lines.map(x=>el('div','',x)));return c};
+  const d=t=>new Date(t).toLocaleDateString('ar-MA');
+  $('bt').replaceChildren(card('النتيجة من '+d(b.from)+' حتى '+d(b.to),['عدد الصفقات: '+b.trades,'معدل الفوز: '+(b.rate??'—')+(b.rate===null?'':'%'),'رابحة: '+b.wins+' · خاسرة: '+b.losses,'المجموع: '+b.r+'R','الرصيد: 100$ ← '+money(b.balance),'أكبر هبوط: '+b.drawdown.toFixed(1)+'%']),
+    ...b.pairs.map(p=>card(p.sym,[`${p.trades} صفقة · فوز ${p.rate??'—'}${p.rate===null?'':'%'} · ${p.r}R`])),
+    el('small','','بلا سبريد ولا عمولة ولا أخبار. النتيجة الماضية ما كتضمنش المستقبل.'+(b.errors.length?' | '+b.errors.join(' | '):'')))}
+const TABS=[['home','الرئيسية'],['analysis','التحليل'],['news','الأخبار'],['trades','الصفقات'],['test','باك تيست'],['settings','المالك']];
 function show(id){
   TABS.forEach(([t])=>$(t).hidden=t!==id);
   $('nav').replaceChildren(...TABS.filter(([t])=>t!=='settings'||owner).map(([t,n])=>{const b=el('button','',n);if(t===id)b.setAttribute('aria-current','page');b.onclick=()=>show(t);return b}));
   if(id==='analysis')analysis();
+  if(id==='test')backtest();
   if(id==='news'&&!$('cal').children.length){const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';s.async=true;s.text=JSON.stringify({colorTheme:'dark',isTransparent:true,locale:'ar_AE',width:'100%',height:480,importanceFilter:'0,1',countryFilter:'us,eu,gb,jp'});$('cal').append(s)}}
 async function load(){
   try{const r=await fetch(DATA+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
