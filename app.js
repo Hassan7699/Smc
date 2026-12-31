@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY'];
-let S={key:'',acc:'DEMO-'+Math.floor(100000+Math.random()*900000),start:10000,trades:[],on:false};
+let S={key:'',acc:'DEMO-'+Math.floor(100000+Math.random()*900000),start:100,trades:[],on:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('smcai'))||{})}catch(e){}
+S.start=100;
 const save=()=>localStorage.setItem('smcai',JSON.stringify(S));
 let timer=null,busy=false;
 const balance=()=>S.start+S.trades.reduce((s,t)=>s+(t.pnl||0),0);
