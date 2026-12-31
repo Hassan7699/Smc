@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '30 21 * * 5'
   workflow_dispatch:
+  push:
+    paths: [backtest.js]
 permissions:
   contents: write
 jobs:
