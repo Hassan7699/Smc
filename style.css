@@ -23,4 +23,3 @@ nav button{margin:0;border:0;background:none;color:var(--mut);font-size:.8rem;pa
 #pnl{direction:ltr;display:inline-block}
 #settings a{display:block;color:var(--gold);padding:10px 0}
 .seg{flex-wrap:wrap}.seg button{width:calc(33.3% - 4px)}
-#msgs .card{white-space:pre-wrap;overflow-wrap:anywhere}#msgs .me{border-color:var(--gold)}#cf button{background:var(--gold);color:#14100a;font-weight:700}nav button{font-size:.7rem}
