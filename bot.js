@@ -1,7 +1,7 @@
 // البوت: كيخدم فـ GitHub Actions، والمفتاح كيجي من Secrets
 const fs=require('fs');
 eval(fs.readFileSync(__dirname+'/engine.js','utf8')+';Object.assign(globalThis,{setup,trend,toH1,update,checklist,whyLost})');
-const PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY','QQQ','SPY'],START=100,KEY=process.env.TWELVE_KEY;
+const PAIRS=['XAU/USD','EUR/USD','GBP/USD','QQQ','SPY'],START=100,KEY=process.env.TWELVE_KEY;
 let S={acc:'DEMO-'+Math.floor(100000+Math.random()*900000),trades:[],pairs:{}};
 if(fs.existsSync('state.json'))S=JSON.parse(fs.readFileSync('state.json','utf8'));
 // news.txt: وقت كل خبر فسطر، بتوقيت المغرب، مثلا 2027-01-08 13:30
@@ -24,7 +24,7 @@ async function candles(sym){
     if(S.trades.some(t=>t.sym===sym&&(t.state==='pending'||t.state==='open')))continue;
     const d=trend(toH1(m)),x=d&&setup(m,d);
     if(!x||S.trades.some(t=>t.sym===sym&&t.id===x.id))continue;
-    S.trades.push({...x,sym,at:Date.now(),seen:last.t,state:'pending',risk:balance()*0.005});
+    S.trades.push({...x,sym,at:Date.now(),seen:last.t,state:'open',risk:balance()*0.005});
   }catch(e){errors.push(sym+': '+e.message)}}
   S.updated=Date.now();S.errors=errors;
   fs.writeFileSync('state.json',JSON.stringify(S));

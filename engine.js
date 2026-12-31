@@ -23,11 +23,19 @@ function setup(r,d,rr=3){
     if(L(r[i],d)<=H(r[i-2],d))continue;
     const e=(L(r[i],d)+H(r[i-2],d))/2,depth=(top-e)/(top-low);
     if(depth<0.5||depth>0.79)continue;
-    let ob=false;for(let j=i-2;j>=s;j--)if(d*r[j].c<d*r[j].o){ob=true;break}
-    if(!ob)continue;
-    if(r.slice(i+1).some(c=>L(c,d)<=e)||d*r[n-1].c<=e)continue;
-    const stop=low-0.1*atr;
-    return{d,entry:d*e,sl:d*stop,tp:d*(e+rr*(e-stop)),id:r[s].t,sweep:d*low,choch:d*H(r[h],d),depth:(top-e)/(top-low)}}
+    let o=-1;for(let j=i-2;j>=s;j--)if(d*r[j].c<d*r[j].o){o=j;break}
+    if(o<0)continue;
+    // 1) السعر خاصو يرجع يتيسطي الـ OB
+    let k=-1;for(let j=i+1;j<n-1;j++)if(L(r[j],d)<=H(r[o],d)){k=j;break}
+    if(k<0)continue;
+    // 2) MSS: من بعد أدنى نقطة فالرجوع، أول إغلاق فوق قمم آخر 3 شموع ديال الهبوط
+    let lm=k;for(let j=k+1;j<n-1;j++)if(L(r[j],d)<L(r[lm],d))lm=j;
+    const lvl=Math.max(H(r[lm],d),H(r[lm-1],d),H(r[lm-2],d));
+    let mss=-1;for(let j=lm+1;j<n;j++)if(d*r[j].c>lvl){mss=j;break}
+    if(mss!==n-1)continue; // الدخول غير فالشمعة لي دارت MSS
+    const pb=Math.min(L(r[lm],d),L(r[n-1],d));
+    const en=d*r[n-1].c,stop=pb-0.1*atr;
+    return{d,entry:d*en,sl:d*stop,tp:d*(en+rr*(en-stop)),id:r[s].t,sweep:d*low,choch:d*H(r[h],d),depth,obHigh:d*H(r[o],d),mss:d*lvl}}
   return null}
 // تنفيذ وهمي على الشموع المغلوقة. إلا تضرب الوقف والهدف فنفس الشمعة كتحسب خسارة
 function update(tr,m){
@@ -54,8 +62,8 @@ function checklist(m){
       sweep=true;
       for(let q=i-1;q>=i-30&&q>=2;q--)if(pivH(r,q,d)){choch=r.slice(i+1).some(c=>d*c.c>H(r[q],d));break}
       break}
-  return{d,items:[['اتجاه واضح فـ H1 ('+(d>0?'صاعد':'هابط')+')',true],['سحب السيولة (Sweep)',sweep],['كسر الهيكل (CHoCH)',choch],['FVG + OB فمنطقة OTE ومازال ما تلمست',!!setup(m,d)]]}}
-function whyIn(t){return['الاتجاه فـ H1 '+(t.d>0?'صاعد':'هابط'),'تسحبات السيولة حتى لـ '+ +t.sweep.toFixed(5),'كسر الهيكل (CHoCH) من '+ +t.choch.toFixed(5),'FVG فعمق '+Math.round(t.depth*100)+'% من الحركة، ومعاه Order Block']}
+  return{d,items:[['اتجاه واضح فـ H1 ('+(d>0?'صاعد':'هابط')+')',true],['سحب السيولة (Sweep)',sweep],['كسر الهيكل (CHoCH)',choch],['رجوع للـ OB ومن بعد MSS',!!setup(m,d)]]}}
+function whyIn(t){return['الاتجاه فـ H1 '+(t.d>0?'صاعد':'هابط'),'تسحبات السيولة حتى لـ '+ +t.sweep.toFixed(5),'كسر الهيكل (CHoCH) من '+ +t.choch.toFixed(5),'FVG فعمق '+Math.round(t.depth*100)+'% من الحركة','السعر رجع للـ Order Block ('+ +t.obHigh.toFixed(5)+')','MSS: إغلاق من وراء '+ +t.mss.toFixed(5)]}
 function whyLost(t){
   const out=[],m=t.mfe||0;
   if(t.bars<=2)out.push('الوقف تضرب بالزربة: السعر خرق المنطقة بقوة بلا رد فعل.');

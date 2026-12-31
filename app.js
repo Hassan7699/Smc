@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY','QQQ','SPY'];
+const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','QQQ','SPY'];
 // التطبيق كيقرا غير النتائج لي كيكتبها البوت
 const DATA='https://raw.githubusercontent.com/Hassan7699/Smc/main/state.json';
 let S={acc:'',start:100,trades:[],pairs:{},updated:0},pair=PAIRS[0],owner=false,known=null;

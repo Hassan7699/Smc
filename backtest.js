@@ -1,7 +1,7 @@
 // باك تيست: نفس قواعد البوت على آخر 100 صفقة (شموع M15)
 const fs=require('fs');
 eval(fs.readFileSync(__dirname+'/engine.js','utf8')+';Object.assign(globalThis,{setup,trend,toH1,update})');
-const PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY','QQQ','SPY'],KEY=process.env.TWELVE_KEY;
+const PAIRS=['XAU/USD','EUR/USD','GBP/USD','QQQ','SPY'],KEY=process.env.TWELVE_KEY;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // صفحة من 5000 شمعة قبل التاريخ end. الخطة المجانية: 8 طلبات فالدقيقة
 async function page(sym,end){
@@ -28,7 +28,7 @@ function run(data){
     if(day.n>=3||day.pnl<=-bal*0.02)continue;
     const w=m.slice(i-799,i+1),d=trend(toH1(w)),x=d&&setup(w,d);
     if(!x||trades.some(o=>o.sym===sym&&o.id===x.id))continue;
-    tr={...x,sym,at:t,seen:t,state:'pending',risk:bal*0.005};trades.push(tr);openBy[sym]=tr;day.n++}
+    tr={...x,sym,at:t,seen:t,state:'open',risk:bal*0.005};trades.push(tr);openBy[sym]=tr;day.n++}
   return trades}
 const stat=list=>{const w=list.filter(x=>x.state==='win').length,l=list.filter(x=>x.state==='loss').length;return{trades:w+l,wins:w,losses:l,rate:w+l?Math.round(w/(w+l)*100):null,r:w*3-l}};
 function report(data){
