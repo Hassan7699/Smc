@@ -22,3 +22,4 @@ nav button{margin:0;border:0;background:none;color:var(--mut);font-size:.8rem;pa
 .foot{color:var(--mut);font-size:.75rem;text-align:center;margin-block:14px}
 #pnl{direction:ltr;display:inline-block}
 #settings a{display:block;color:var(--gold);padding:10px 0}
+.seg{flex-wrap:wrap}.seg button{width:calc(33.3% - 4px)}

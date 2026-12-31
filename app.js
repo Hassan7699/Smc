@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY'];
+const $=id=>document.getElementById(id), PAIRS=['XAU/USD','EUR/USD','GBP/USD','USD/JPY','QQQ','SPY'];
 // التطبيق كيقرا غير النتائج لي كيكتبها البوت
 const DATA='https://raw.githubusercontent.com/Hassan7699/Smc/main/state.json';
 let S={acc:'',start:100,trades:[],pairs:{},updated:0},pair=PAIRS[0],owner=false,known=null;
@@ -20,7 +20,7 @@ function chart(){
   if(t)for(const [v,col,n] of [[t.entry,'#e8b84b','ENTRY'],[t.sl,'#ff5d6c','SL'],[t.tp,'#2fd48f','TP']])h+=`<path stroke="${col}" stroke-dasharray="4 3" d="M0 ${y(v)}H340"/><text x="4" y="${y(v)-3}" fill="${col}" font-size="10">${n}</text>`;
   svg.innerHTML=h}
 function analysis(){
-  $('pairs').replaceChildren(...PAIRS.map(p=>{const b=el('button','',p);b.setAttribute('aria-pressed',p===pair);b.onclick=()=>{pair=p;analysis()};return b}));
+  $('pairs').replaceChildren(...PAIRS.map(p=>{const b=el('button','',p==='QQQ'?'US100':p==='SPY'?'US500':p);b.setAttribute('aria-pressed',p===pair);b.onclick=()=>{pair=p;analysis()};return b}));
   chart();
   const items=S.pairs[pair]?.checks||[];
   $('checks').replaceChildren(el('b','','تحليل '+pair),...items.map(([n,ok])=>el('div',ok?'up':'',(ok?'✓ ':'○ ')+n)),el('small','',!items.length?'التحليل كيبان من بعد أول فحص.':items.every(i=>i[1])?'الشروط متوفرة.':'مازال ناقصين شروط، البوت كيتسنى.'))}
