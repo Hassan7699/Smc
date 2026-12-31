@@ -1,0 +1,24 @@
+name: SMC bot
+on:
+  schedule:
+    - cron: '2,17,32,47 7-20 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: smc-bot
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node bot.js
+        env:
+          TWELVE_KEY: ${{ secrets.TWELVE_KEY }}
+      - run: |
+          [ -f state.json ] || exit 0
+          git config user.name smc-bot
+          git config user.email bot@users.noreply.github.com
+          git add state.json
+          git diff --cached --quiet || (git commit -m "bot update" && git pull --rebase && git push)

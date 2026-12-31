@@ -7,15 +7,15 @@
  <div class="hero"><small>الرصيد</small><strong id="bal"></strong><span id="pnl"></span><svg id="curve" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
  <div class="g" id="stats"></div>
  <div class="card row"><span>الجلسة</span><b id="session"></b></div>
- <button id="toggle" class="owner"></button><small id="status"></small>
+ <button id="toggle">فعّل الإشعارات</button><small id="status"></small>
 </section>
 <section id="analysis" hidden><div id="pairs" class="seg"></div><div class="card"><svg id="chart" viewBox="0 0 340 220"></svg></div><div class="card" id="checks"></div></section>
-<section id="news" hidden>
- <div class="card owner"><b>وقف البوت وقت الخبر</b><small>30 دقيقة قبل وبعد</small><form id="nf"><input id="nt" type="datetime-local" required><button>زيد</button></form><div id="nl"></div></div>
- <div class="card"><b>مفكرة الأخبار الاقتصادية</b><div id="cal"></div></div>
-</section>
+<section id="news" hidden><div class="card"><b>مفكرة الأخبار الاقتصادية</b><div id="cal"></div></div></section>
 <section id="trades" hidden><div id="list"></div></section>
-<section id="settings" hidden><div class="card"><b>لوحة المالك</b><small>المفتاح كيبقى فهاد التيليفون فقط.</small><input id="key" type="password" autocomplete="off" placeholder="Twelve Data API key"><button id="savekey">حفظ</button><small id="saved"></small></div></section>
+<section id="settings" hidden><div class="card"><b>لوحة المالك</b><small>هاد الروابط ما كيخدمو غير بالحساب ديالك فـ GitHub.</small>
+<a href="https://github.com/Hassan7699/Smc/settings/secrets/actions/new">المفتاح (Secret: TWELVE_KEY)</a>
+<a href="https://github.com/Hassan7699/Smc/actions/workflows/bot.yml">شغل أو وقف البوت</a>
+<a href="https://github.com/Hassan7699/Smc/edit/main/news.txt">زيد وقت خبر</a></div></section>
 <p class="foot">تداول وهمي للتعلم. النتائج ما كتضمنش الربح.</p>
 </main>
 <nav id="nav"></nav>
