@@ -27,7 +27,7 @@ function setup(r,d,rr=3){
     if(!ob)continue;
     if(r.slice(i+1).some(c=>L(c,d)<=e)||d*r[n-1].c<=e)continue;
     const stop=low-0.1*atr;
-    return{d,entry:d*e,sl:d*stop,tp:d*(e+rr*(e-stop)),id:r[s].t}}
+    return{d,entry:d*e,sl:d*stop,tp:d*(e+rr*(e-stop)),id:r[s].t,sweep:d*low,choch:d*H(r[h],d),depth:(top-e)/(top-low)}}
   return null}
 // تنفيذ وهمي على الشموع المغلوقة. إلا تضرب الوقف والهدف فنفس الشمعة كتحسب خسارة
 function update(tr,m){
@@ -38,6 +38,29 @@ function update(tr,m){
       if(c.t>=tr.at+7200000){tr.state='cancelled';break}
       if(L(c,tr.d)<=tr.d*tr.entry){tr.state='open';justFilled=true}}
     if(tr.state==='open'){
+      tr.bars=(tr.bars||0)+1;
+      if(!justFilled)tr.mfe=Math.max(tr.mfe||0,(H(c,tr.d)-tr.d*tr.entry)/(tr.d*(tr.entry-tr.sl)));
       if(L(c,tr.d)<=tr.d*tr.sl){tr.state='loss';tr.pnl=-tr.risk;break}
       if(!justFilled&&H(c,tr.d)>=tr.d*tr.tp){tr.state='win';tr.pnl=tr.risk*3;break}}}
   return tr}
+
+// شنو كاين وشنو ناقص من الشروط (للشرح فصفحة التحليل)
+function checklist(m){
+  const r=m,n=r.length,d=trend(toH1(m));
+  if(!d)return{d,items:[['اتجاه واضح فـ H1',false]]};
+  let sweep=false,choch=false;
+  for(let i=n-4;i>=n-30&&!sweep;i--)for(let p=i-3;p>=i-50&&p>=2;p--)
+    if(pivL(r,p,d)&&L(r[i],d)<L(r[p],d)&&d*r[i].c>L(r[p],d)){
+      sweep=true;
+      for(let q=i-1;q>=i-30&&q>=2;q--)if(pivH(r,q,d)){choch=r.slice(i+1).some(c=>d*c.c>H(r[q],d));break}
+      break}
+  return{d,items:[['اتجاه واضح فـ H1 ('+(d>0?'صاعد':'هابط')+')',true],['سحب السيولة (Sweep)',sweep],['كسر الهيكل (CHoCH)',choch],['FVG + OB فمنطقة OTE ومازال ما تلمست',!!setup(m,d)]]}}
+function whyIn(t){return['الاتجاه فـ H1 '+(t.d>0?'صاعد':'هابط'),'تسحبات السيولة حتى لـ '+ +t.sweep.toFixed(5),'كسر الهيكل (CHoCH) من '+ +t.choch.toFixed(5),'FVG فعمق '+Math.round(t.depth*100)+'% من الحركة، ومعاه Order Block']}
+function whyLost(t){
+  const out=[],m=t.mfe||0;
+  if(t.bars<=2)out.push('الوقف تضرب بالزربة: السعر خرق المنطقة بقوة بلا رد فعل.');
+  if(m>=2)out.push('وصلات حتى +'+m.toFixed(1)+'R ورجعات. جني جزء من الربح كان يقدر ينقصها.');
+  else if(m>=1)out.push('وصلات +'+m.toFixed(1)+'R ومن بعد تقلبات. نقل الوقف للدخول كان يقدر يحميها.');
+  else out.push('ما طلعاتش حتى لـ +1R: الإعداد فشل، والسيولة التالية كانت تحت الوقف.');
+  const h=new Date(t.at).getUTCHours();out.push('الدخول كان فجلسة '+(h<11?'لندن':'نيويورك')+'. راجع واش كان شي خبر قوي فهداك الوقت.');
+  return out}
